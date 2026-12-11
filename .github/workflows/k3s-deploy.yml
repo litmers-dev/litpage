@@ -1,0 +1,70 @@
+# 우리 서버(k3s) 자동 배포. main에 push하면 이미지를 만들어 Gitea 레지스트리에 올리고,
+# 클러스터 안 rw-deployer가 30초 안에 새 이미지로 바꾼다(준비 안 되면 이전 이미지로 자동 복귀).
+# 템플릿: railway-exit-575/cicd/templates/k3s-deploy.yml  (rw-litpage = rw-<앱>, . = 앱 폴더, 루트면 .)
+# Dockerfile이 있으면 그걸로, 없으면 Railway와 같은 빌더(Railpack)로 만든다. 앱 코드는 바꾸지 않는다.
+# 필요한 저장소 시크릿: RW_REGISTRY_USER, RW_REGISTRY_TOKEN (Gitea write:package)
+name: k3s deploy
+on:
+  push:
+    branches: [main]
+    paths-ignore: ["**.md", "docs/**"]
+  pull_request:
+    paths-ignore: ["**.md", "docs/**"]
+  workflow_dispatch:
+concurrency:
+  group: k3s-deploy-${{ github.ref }}
+  cancel-in-progress: true
+env:
+  APP: rw-litpage
+  CONTEXT: .
+  # Gitea 레지스트리에 tailnet으로 바로 올린다. gitea.cigro.cc(Cloudflare)로 올리면 100MB 넘는 레이어가 413으로 막힌다.
+  # 같은 레지스트리라 클러스터는 gitea.cigro.cc/nexus-lab/<앱> 이름으로 받는다.
+  REG: 100.117.33.58:3300
+jobs:
+  build:
+    runs-on: litmers-k3s
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          # 앱이 하위 폴더면 그 폴더만 받는다. 루트(.)면 전체를 받는다(sparse '.'은 루트 파일만 받아 앱이 빠진다)
+          sparse-checkout: ${{ env.CONTEXT != '.' && env.CONTEXT || '' }}
+      - name: build and push
+        env:
+          RW_USER: ${{ secrets.RW_REGISTRY_USER }}
+          RW_TOKEN: ${{ secrets.RW_REGISTRY_TOKEN }}
+        run: |
+          set -o pipefail
+          SHA12=${GITHUB_SHA::12}
+          if [ "$GITHUB_EVENT_NAME" = pull_request ]; then TAG="pr-${{ github.event.number }}"; else TAG=main; fi
+          # railway up이 빼던 파일은 여기서도 뺀다(.railwayignore → .dockerignore)
+          if [ -f "$CONTEXT/.railwayignore" ] && [ ! -f "$CONTEXT/.dockerignore" ]; then cp "$CONTEXT/.railwayignore" "$CONTEXT/.dockerignore"; fi
+          ARGS=()
+          if [ ! -f "$CONTEXT/Dockerfile" ]; then
+            # Railway와 같은 자동 감지 빌드(Railpack): 계획 파일을 만들고 BuildKit 프런트엔드로 빌드한다
+            RP=0.46.1; mkdir -p "$RUNNER_TEMP/rp"
+            curl -fsSL "https://github.com/railwayapp/railpack/releases/download/v$RP/railpack-v$RP-x86_64-unknown-linux-musl.tar.gz" | tar -xz -C "$RUNNER_TEMP/rp"
+            "$(find "$RUNNER_TEMP/rp" -type f -name railpack | head -1)" prepare "$CONTEXT" --plan-out "$RUNNER_TEMP/railpack-plan.json" --info-out "$RUNNER_TEMP/railpack-info.json"
+            ARGS=(-f "$RUNNER_TEMP/railpack-plan.json" --build-arg BUILDKIT_SYNTAX=ghcr.io/railwayapp/railpack-frontend:v$RP)
+          fi
+          OUT=type=cacheonly
+          if [ -n "$RW_TOKEN" ]; then
+            mkdir -p ~/.docker
+            printf '{"auths":{"%s":{"auth":"%s"}}}' "$REG" "$(printf %s "$RW_USER:$RW_TOKEN" | base64 -w0)" > ~/.docker/config.json
+            OUT="type=image,push=true,registry.insecure=true"
+          fi
+          printf '[registry."%s"]\n  http = true\n  insecure = true\n' "$REG" > "$RUNNER_TEMP/buildkitd.toml"
+          docker buildx create --use --driver docker-container --name rw --buildkitd-config "$RUNNER_TEMP/buildkitd.toml" >/dev/null
+          docker buildx build "${ARGS[@]}" \
+            --label "org.opencontainers.image.revision=$GITHUB_SHA" \
+            --label "org.opencontainers.image.source=$GITHUB_SERVER_URL/$GITHUB_REPOSITORY" \
+            -t "$REG/nexus-lab/$APP:$SHA12" -t "$REG/nexus-lab/$APP:$TAG" \
+            --output "$OUT" --metadata-file "$RUNNER_TEMP/meta.json" "$CONTEXT"
+          rm -f ~/.docker/config.json
+          [ "$OUT" = type=cacheonly ] && exit 0
+          D=$(grep -o '"containerimage.digest": *"sha256:[0-9a-f]*"' "$RUNNER_TEMP/meta.json" | grep -o 'sha256:[0-9a-f]*')
+          {
+            echo "### 이미지 올림: \`$TAG\`"
+            echo "- 커밋 \`$SHA12\`, 이미지 \`gitea.cigro.cc/nexus-lab/$APP@$D\`"
+            if [ "$TAG" = main ]; then echo "- 30초 안에 우리 서버(k3s)가 이 이미지로 바뀝니다. 준비가 안 되면 이전 이미지로 자동으로 돌아갑니다. 상태와 로그: https://rw-deploy.cigro.cc"; fi
+          } >> "$GITHUB_STEP_SUMMARY"
