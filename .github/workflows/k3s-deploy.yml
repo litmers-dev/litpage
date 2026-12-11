@@ -36,7 +36,7 @@ jobs:
           SHA12=${GITHUB_SHA::12}
           if [ "$GITHUB_EVENT_NAME" = pull_request ]; then TAG="pr-${{ github.event.number }}"; else TAG=main; fi
           if [ -f "$CONTEXT/.railwayignore" ] && [ ! -f "$CONTEXT/.dockerignore" ]; then cp "$CONTEXT/.railwayignore" "$CONTEXT/.dockerignore"; fi
-          docker buildx build --label "org.opencontainers.image.revision=$GITHUB_SHA" \
+          docker buildx build --provenance=false --sbom=false --label "org.opencontainers.image.revision=$GITHUB_SHA" \
             --label "org.opencontainers.image.source=$GITHUB_SERVER_URL/$GITHUB_REPOSITORY" \
             --output "type=oci,dest=$RUNNER_TEMP/img.tar" "$CONTEXT"
           [ -n "$RW_TOKEN" ] || { echo "시크릿 없음(외부 포크 PR): 빌드만 확인"; exit 0; }
