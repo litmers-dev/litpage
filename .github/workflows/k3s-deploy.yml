@@ -22,7 +22,7 @@ env:
   REG: gitea.cigro.cc
 jobs:
   build:
-    runs-on: ubuntu-latest
+    runs-on: litmers-k3s
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
