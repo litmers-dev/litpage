@@ -47,6 +47,12 @@ export function turnOnSprints(tasks: CollectionRecord, settings: Partial<SprintS
     // --- Sprints database
     const db = createDatabaseIn(tx, { ...spot, inline: false, viewType: 'table', name: 'Sprints', setupPanel: false, list: spot.list });
     const sc = db.collectionId;
+    // next to a top-level database: shared with the same people; in Private, never without permissions (that would open
+    // the new pages to the whole workspace)
+    const sharing = spot.parentTable !== 'space' ? undefined
+      : host.permissions?.length ? { permissions: host.permissions }
+        : spot.list?.table === 'space_view' ? { permissions: [{ type: 'user_permission' as const, role: 'editor' as const, user_id: me() }] } : undefined;
+    if (sharing) tx.update('block', db.blockId, [], sharing);
     const schema: Record<string, unknown> = { title: true };
     const pid = () => {
       const id = newPropertyId(schema);
@@ -97,7 +103,7 @@ export function turnOnSprints(tasks: CollectionRecord, settings: Partial<SprintS
       sprint_settings: { ...s, sprints_collection_id: sc, board_block_id: boardId },
     });
     // --- Sprint board page with linked Tasks views
-    createBlockIn(tx, { id: boardId, type: 'page', parentId: spot.parentId, parentTable: spot.parentTable, after: db.blockId, title: [['Sprint board']], format: { page_icon: '🏃' }, list: spot.list ? { ...spot.list } : undefined });
+    createBlockIn(tx, { id: boardId, type: 'page', parentId: spot.parentId, parentTable: spot.parentTable, after: db.blockId, title: [['Sprint board']], format: { page_icon: '🏃' }, extra: sharing, list: spot.list ? { ...spot.list } : undefined });
     const linkedId = newId();
     const pointer = ptr(tasks.id);
     createBlockIn(tx, { id: linkedId, type: 'collection_view', parentId: boardId, parentTable: 'block', format: { collection_pointer: pointer } as never, extra: { collection_id: tasks.id, view_ids: [] } });

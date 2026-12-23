@@ -57,6 +57,18 @@ function newSubPage(user: string, parent: string, permissions?: any[]) {
   };
 }
 
+function openTeam(id = newId()) {
+  const now = Date.now();
+  const team = {
+    id, version: 1, space_id: ids.space, name: `Open ${id.slice(0, 4)}`, icon: '', description: '', team_pages: [],
+    parent_id: ids.space, parent_table: 'space', alive: true,
+    membership: [{ user_id: ids.owner, role: 'owner', added_time: now }],
+    settings: { type: 'open', default_page_role: 'editor' }, created_time: now, created_by_id: ids.owner,
+  };
+  db.putRecord('team', team as any);
+  return team;
+}
+
 beforeAll(async () => {
   ({ newId } = await import('@nc/shared/ids.ts'));
   await import('../src/app.ts');
@@ -241,5 +253,98 @@ describe('workspace settings written through transactions: owners vs membership 
   it('the workspace domain is owner-only like the name ("Only workspace owners can update the domain")', async () => {
     expect(await status(() => call(ids.admin, 'setSpaceDomain', { spaceId: ids.space, domain: 'acme-admin' }))).toBe(403);
     expect(await status(() => call(ids.owner, 'setSpaceDomain', { spaceId: ids.space, domain: 'acme-owner' }))).toBe(200);
+  });
+});
+
+describe('restricted-member parent authorization', () => {
+  it('restricted members keep private pages but cannot create or open up workspace-level pages', async () => {
+    const publicPage = newId();
+    expect(await status(() => tx(ids.restricted, [
+      { pointer: { table: 'block', id: publicPage }, path: [], command: 'set', args: page(publicPage, ids.space, 'space', {}, ids.restricted) },
+    ]))).toBe(403);
+    const sharedPage = newId();
+    expect(await status(() => tx(ids.restricted, [{
+      pointer: { table: 'block', id: sharedPage }, path: [], command: 'set',
+      args: page(sharedPage, ids.space, 'space', { permissions: [{ type: 'space_permission', role: 'editor' }] }, ids.restricted),
+    }]))).toBe(403);
+
+    const privatePage = newId();
+    expect(await status(() => tx(ids.restricted, [{ pointer: { table: 'block', id: privatePage }, path: [], command: 'set', args: page(privatePage, ids.space, 'space', { permissions: [{ type: 'user_permission', role: 'editor', user_id: ids.restricted }] }, ids.restricted) }]))).toBe(200);
+    const child = newId();
+    expect(await status(() => tx(ids.restricted, [{ pointer: { table: 'block', id: child }, path: [], command: 'set', args: page(child, privatePage, 'block', { permissions: [{ type: 'user_permission', role: 'editor', user_id: ids.restricted }] }, ids.restricted) }]))).toBe(200);
+    expect(await status(() => tx(ids.restricted, [{ pointer: { table: 'block', id: child }, path: [], command: 'update', args: { parent_id: ids.space, parent_table: 'space' } }]))).toBe(200);
+
+    // moving to Private in one update (web moveBlocksIn): from an own page without its own sharing
+    const nested = newId();
+    expect(await status(() => tx(ids.restricted, [{ pointer: { table: 'block', id: nested }, path: [], command: 'set', args: page(nested, privatePage, 'block', {}, ids.restricted) }]))).toBe(200);
+    expect(await status(() => tx(ids.restricted, [{ pointer: { table: 'block', id: nested }, path: [], command: 'update', args: { parent_id: ids.space, parent_table: 'space' } }]))).toBe(403);
+    expect(await status(() => tx(ids.restricted, [{ pointer: { table: 'block', id: nested }, path: [], command: 'update', args: { parent_id: ids.space, parent_table: 'space', permissions: [{ type: 'user_permission', role: 'editor', user_id: ids.restricted }] } }]))).toBe(200);
+    expect(records.blockRole(nested, ids.member)).toBe('none');
+
+    const clearPage = newId();
+    expect(await status(() => tx(ids.restricted, [{ pointer: { table: 'block', id: clearPage }, path: [], command: 'set', args: page(clearPage, ids.space, 'space', { permissions: [{ type: 'user_permission', role: 'editor', user_id: ids.restricted }] }, ids.restricted) }]))).toBe(200);
+    expect(await status(() => tx(ids.restricted, [{ pointer: { table: 'block', id: clearPage }, path: ['permissions'], command: 'set', args: [] }]))).toBe(403);
+    const sameCallPage = newId();
+    expect(await status(() => tx(ids.restricted, [
+      { pointer: { table: 'block', id: sameCallPage }, path: [], command: 'set', args: page(sameCallPage, ids.space, 'space', { permissions: [{ type: 'user_permission', role: 'editor', user_id: ids.restricted }] }, ids.restricted) },
+      { pointer: { table: 'block', id: sameCallPage }, path: ['permissions'], command: 'set', args: [] },
+    ]))).toBe(403);
+
+    const publishPage = newId();
+    expect(await status(() => tx(ids.restricted, [{ pointer: { table: 'block', id: publishPage }, path: [], command: 'set', args: page(publishPage, ids.space, 'space', { permissions: [{ type: 'user_permission', role: 'editor', user_id: ids.restricted }] }, ids.restricted) }]))).toBe(200);
+    expect(await status(() => tx(ids.restricted, [{ pointer: { table: 'block', id: publishPage }, path: ['permissions'], command: 'set', args: [{ type: 'space_permission', role: 'editor' }] }]))).toBe(403);
+
+    // partial writes count too; sharing with chosen people stays allowed (it shows up as shared, not as workspace content)
+    const permEntry = (args: unknown) => [{ pointer: { table: 'block', id: publishPage }, path: ['permissions'], command: 'set', args }];
+    const own = { type: 'user_permission', role: 'editor', user_id: ids.restricted };
+    expect(await status(() => tx(ids.restricted, permEntry([own, { type: 'space_permission', role: 'reader' }])))).toBe(403);
+    expect(await status(() => tx(ids.restricted, permEntry([own, { type: 'user_permission', role: 'reader', user_id: ids.member }])))).toBe(200);
+    expect(records.blockRole(publishPage, ids.member)).toBe('reader');
+    expect(records.blockRole(publishPage, ids.admin)).toBe('none');
+
+    const publicExisting = newId();
+    db.putRecord('block', page(publicExisting, ids.space, 'space', { permissions: [{ type: 'space_permission', role: 'editor' }, { type: 'user_permission', role: 'editor', user_id: ids.restricted }] }) as any);
+    expect(await status(() => tx(ids.restricted, [{ pointer: { table: 'block', id: publicExisting }, path: ['properties', 'title'], command: 'set', args: [['Edited']] }]))).toBe(200);
+  });
+
+  it('restricted members write only to teamspaces they belong to, open ones included', async () => {
+    const team = openTeam();
+    const existingPage = newId();
+    const secondPage = newId();
+    db.putRecord('block', page(existingPage, team.id, 'team', {}, ids.owner) as any);
+    db.putRecord('block', page(secondPage, team.id, 'team', {}, ids.owner) as any);
+    db.putRecord('team', { ...team, team_pages: [existingPage, secondPage] } as any);
+    expect(await status(() => tx(ids.restricted, [{ pointer: { table: 'team', id: team.id }, path: ['team_pages'], command: 'listRemove', args: { id: existingPage } }]))).toBe(403);
+    expect(await status(() => tx(ids.restricted, [{ pointer: { table: 'team', id: team.id }, path: ['team_pages'], command: 'listBefore', args: { id: secondPage, before: existingPage } }]))).toBe(403);
+    const unlistedPage = newId();
+    db.putRecord('block', page(unlistedPage, team.id, 'team', { permissions: [{ type: 'user_permission', role: 'editor', user_id: ids.restricted }] }, ids.owner) as any);
+    expect(await status(() => tx(ids.restricted, [{ pointer: { table: 'team', id: team.id }, path: ['team_pages'], command: 'listAfter', args: { id: unlistedPage } }]))).toBe(403);
+    const pageId = newId();
+    expect(await status(() => tx(ids.restricted, [
+      { pointer: { table: 'block', id: pageId }, path: [], command: 'set', args: page(pageId, team.id, 'team', {}, ids.restricted) },
+      { pointer: { table: 'team', id: team.id }, path: ['team_pages'], command: 'listAfter', args: { id: pageId } },
+    ]))).toBe(403);
+
+    const memberTeam = openTeam();
+    const memberPage = newId();
+    db.putRecord('team', { ...memberTeam, membership: [...memberTeam.membership, { user_id: ids.restricted, role: 'member', added_time: Date.now() }] } as any);
+    expect(await status(() => tx(ids.restricted, [
+      { pointer: { table: 'block', id: memberPage }, path: [], command: 'set', args: page(memberPage, memberTeam.id, 'team', {}, ids.restricted) },
+      { pointer: { table: 'team', id: memberTeam.id }, path: ['team_pages'], command: 'listAfter', args: { id: memberPage } },
+    ]))).toBe(200);
+  });
+
+  it('restricted members cannot join an open teamspace by themselves, but can leave', async () => {
+    const team = openTeam();
+    setSpace({}, { restricted_members_teamspaces: 'member' });
+    expect(await status(() => tx(ids.restricted, [{
+      pointer: { table: 'team', id: team.id }, path: ['membership'], command: 'set',
+      args: [...team.membership, { user_id: ids.restricted, role: 'member', added_time: Date.now() }],
+    }]))).toBe(403);
+    db.putRecord('team', { ...team, membership: [...team.membership, { user_id: ids.restricted, role: 'member', added_time: Date.now() }] } as any);
+    expect(await status(() => tx(ids.restricted, [{
+      pointer: { table: 'team', id: team.id }, path: ['membership'], command: 'set', args: team.membership,
+    }]))).toBe(200);
+    setSpace({}, { restricted_members_teamspaces: null });
   });
 });

@@ -295,6 +295,11 @@ export function policyUpdateProblem(g: GuardLike, table: string, before: any, af
     return 'Workspace owners have prevented members from editing the Workspace section.';
   }
   if (table === 'block' && keys.has('permissions')) {
+    // moving a page to Private writes the mover as its only editor: like the creator of a private page
+    // (createdSharingProblem), a workspace member is never a new restricted member on it
+    const only = after?.permissions?.length === 1 ? (after.permissions[0] as Permission) : undefined;
+    if (keys.has('parent_table') && after?.parent_table === 'space' && only?.type === 'user_permission' && only.user_id === g.userId
+      && isSpaceMember(g.get('space', after.space_id), g.userId)) return null;
     return permissionChangeProblem(g.get('space', after.space_id), g.userId, after.id, before?.permissions, after?.permissions, lookup);
   }
   if (table === 'collection_view' && keys.has('format')) {
