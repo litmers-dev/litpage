@@ -128,6 +128,8 @@ export function deleteBlocksIn(tx: Tx, ids: string[]) {
   }
 }
 
+/** Moves blocks to another parent. Into Private: a page without its own sharing gets the mover as its only editor
+ * (a workspace-root page without permissions is open to the whole workspace). */
 export function moveBlocksIn(tx: Tx, ids: string[], target: { parentId: string; parentTable: ParentTable; after?: string; before?: string; first?: boolean; list?: { table: Table; id: string; path: string[] } | null }) {
   let after = target.after;
   for (const id of ids) {
@@ -135,7 +137,11 @@ export function moveBlocksIn(tx: Tx, ids: string[], target: { parentId: string; 
     if (!b) continue;
     const loc = listLocation(b);
     if (loc) tx.listRemove(loc.table, loc.id, loc.path, id);
-    tx.update('block', id, [], { parent_id: target.parentId, parent_table: target.parentTable, alive: true });
+    const toPrivate = target.parentTable === 'space' && target.list?.table === 'space_view' && !b.permissions?.length;
+    tx.update('block', id, [], {
+      parent_id: target.parentId, parent_table: target.parentTable, alive: true,
+      ...(toPrivate ? { permissions: [{ type: 'user_permission', role: 'editor', user_id: me() }] } : {}),
+    });
     const list = target.list !== undefined ? target.list : target.parentTable === 'block' ? { table: 'block' as Table, id: target.parentId, path: ['content'] } : target.parentTable === 'team' ? { table: 'team' as Table, id: target.parentId, path: ['team_pages'] } : null;
     if (list) {
       if (target.before) tx.listBefore(list.table, list.id, list.path, id, target.before);

@@ -87,11 +87,6 @@ function isAncestor(ancestorId: string, id: string): boolean {
   return false;
 }
 
-function privatePermissions(page: BlockRecord) {
-  const uid = useSession.getState().userId ?? '';
-  return page.permissions?.length ? undefined : [{ type: 'user_permission', role: 'editor', user_id: uid }];
-}
-
 /** Move page `id` relative to `target` (a row in ctx) or into it. */
 export function dropPage(id: string, targetId: string, zone: DropZone, ctx: TreeCtx) {
   if (id === targetId) return;
@@ -133,10 +128,6 @@ export function dropPage(id: string, targetId: string, zone: DropZone, ctx: Tree
         parentId: sv.space_id, parentTable: 'space', ...rel,
         list: inPrivate ? { table: 'space_view', id: sv.id, path: ['private_pages'] } : { table: 'space', id: sv.space_id, path: ['pages'] },
       });
-      if (inPrivate) {
-        const perms = privatePermissions(page);
-        if (perms) tx.update('block', id, [], { permissions: perms });
-      }
     });
   }
 }
@@ -163,8 +154,6 @@ export function dropIntoContainer(id: string, container: { kind: 'private' } | {
   }
   run('sidebar.moveToPrivate', (tx) => {
     moveBlocksIn(tx, [id], { parentId: sv.space_id, parentTable: 'space', first: true, list: { table: 'space_view', id: sv.id, path: ['private_pages'] } });
-    const perms = privatePermissions(page);
-    if (perms) tx.update('block', id, [], { permissions: perms });
   });
 }
 
