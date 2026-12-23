@@ -5,7 +5,7 @@
 import { expandId, newId } from '@nc/shared/ids.ts';
 import type { Operation } from '@nc/shared/ops.ts';
 import { op as mk } from '@nc/shared/ops.ts';
-import { isSpaceMember, roleAtLeast } from '@nc/shared/permissions.ts';
+import { isSpaceMember, restrictedMemberCanWriteTeamspace, roleAtLeast } from '@nc/shared/permissions.ts';
 import type {
   BlockRecord, CollectionRecord, CollectionViewRecord, PropertySchema, SelectOption, SpaceRecord, SpaceViewRecord, TeamRecord, UserRecord, UserRootRecord,
 } from '@nc/shared/records.ts';
@@ -341,7 +341,8 @@ export function resolveParent(input: ParentInput | undefined, userId: string, sp
     const t = getRecord<TeamRecord>('team', String(id ?? ''));
     if (!t || t.alive === false || t.space_id !== spaceId) throw new AiError('not_found', 'That team does not exist.', 404);
     const inTeam = (t.membership ?? []).some((m) => m.user_id === userId);
-    if (!isSpaceMember(getRecord<SpaceRecord>('space', spaceId), userId) || (!inTeam && (t.settings?.type ?? 'open') !== 'open')) {
+    const space = getRecord<SpaceRecord>('space', spaceId);
+    if (!isSpaceMember(space, userId) || !restrictedMemberCanWriteTeamspace(t, space, userId) || (!inTeam && (t.settings?.type ?? 'open') !== 'open')) {
       throw new AiError('forbidden', `The user cannot add pages to the team “${t.name}”.`, 403);
     }
     return { kind: 'teamspace', id: t.id, spaceId, title: t.name };

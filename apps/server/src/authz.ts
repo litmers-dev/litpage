@@ -13,7 +13,10 @@
 //     duplicate/export/AI-read it later.
 // Functions return a reason string when the write is not allowed (records.ts turns it into a 403).
 import type { Operation } from '@nc/shared/ops.ts';
-import { effectiveRole, isSpaceAdmin, isSpaceMember, maxRole, roleAtLeast, spaceRoleFor, type PermissionLookup } from '@nc/shared/permissions.ts';
+import {
+  effectiveRole, isRestrictedMember, isSpaceAdmin, isSpaceMember, isWorkspaceWide, maxRole, restrictedMemberCanWriteTeamspace,
+  restrictedMemberOpensToWorkspace, roleAtLeast, spaceRoleFor, type PermissionLookup,
+} from '@nc/shared/permissions.ts';
 import {
   TABLES, type BaseRecord, type BlockRecord, type CollectionRecord, type DiscussionRecord, type Role, type SpaceRecord, type Table,
   type TeamRecord,
@@ -355,6 +358,9 @@ export class TxGuard {
         const role = this.role(op.pointer.id);
         if (keys.has('space_id')) return 'Blocks cannot change workspace';
         if (keys.has('created_by_id') || keys.has('created_time')) return 'Authorship can’t be changed';
+        if (b.parent_table === 'space' && keys.has('permissions') && restrictedMemberOpensToWorkspace(
+          this.get<SpaceRecord>('space', b.space_id), uid, b.permissions, a.permissions,
+        )) return 'Restricted members cannot share pages with the whole workspace';
         if ((keys.has('permissions') || keys.has('permissions_unlinked')) && !roleAtLeast(role, 'editor')) return 'Only people with full access can change sharing';
         // Share › Advanced › Agent access settings (agents/access.ts grantProblem): Full access only
         if (keys.has('format') && ((b as BlockRecord).format?.agent_access_policy ?? null) !== ((a as BlockRecord).format?.agent_access_policy ?? null) && !roleAtLeast(role, 'editor')) return 'Only people with full access can change this setting.';
@@ -498,7 +504,7 @@ export class TxGuard {
     const open = (b.settings?.type ?? 'open') === 'open';
     for (const k of keys) {
       if (k === 'team_pages') {
-        if (!inTeam && !open) return 'Join this team first';
+        if (!restrictedMemberCanWriteTeamspace(b, space, uid) || (!inTeam && !open)) return 'Join this team first';
         const sidebar = teamSidebarProblem(b, uid); // Teamspace settings › Who can edit teamspace sidebar
         if (sidebar) return sidebar;
         continue;
@@ -509,7 +515,7 @@ export class TxGuard {
         const removed = (b.membership ?? []).filter((_, i) => !next.includes(prev[i]));
         const added = (a.membership ?? []).filter((_, i) => !prev.includes(next[i]));
         const selfLeave = !added.length && removed.length >= 1 && removed.every((m) => m.user_id === uid);
-        const selfJoin = !removed.length && added.length === 1 && added[0]?.user_id === uid && added[0]?.role === 'member' && !inTeam && open;
+        const selfJoin = !removed.length && added.length === 1 && added[0]?.user_id === uid && added[0]?.role === 'member' && !inTeam && open && !isRestrictedMember(space, uid);
         // Teamspace settings › Who can invite or remove teamspace members (Any teamspace member)
         if (!selfLeave && !selfJoin && !memberInviteAllowed(b, a, uid)) return 'Only team owners can manage members';
         continue;
@@ -594,15 +600,19 @@ export class TxGuard {
           return null;
         }
         if (pt === 'space') {
-          if (!isSpaceMember(this.get<SpaceRecord>('space', r.parent_id), uid)) return 'Not a member of this workspace';
+          const space = this.get<SpaceRecord>('space', r.parent_id);
+          if (!isSpaceMember(space, uid)) return 'Not a member of this workspace';
+          if (isRestrictedMember(space, uid) && isWorkspaceWide(r.permissions)) return 'Restricted members cannot create workspace-level pages';
           r.space_id = r.parent_id;
           return null;
         }
         if (pt === 'team') {
           const t = this.get<TeamRecord>('team', r.parent_id);
           if (!t || t.alive === false) return 'Teamspace not found';
-          if (!isSpaceMember(this.get<SpaceRecord>('space', t.space_id), uid)) return 'Not a member of this workspace';
+          const space = this.get<SpaceRecord>('space', t.space_id);
+          if (!isSpaceMember(space, uid)) return 'Not a member of this workspace';
           const inTeam = (t.membership ?? []).some((m) => m.user_id === uid);
+          if (!restrictedMemberCanWriteTeamspace(t, space, uid)) return 'Join this team first';
           if (!inTeam && (t.settings?.type ?? 'open') !== 'open') return 'Join this team first';
           r.space_id = t.space_id;
           return null;

@@ -48,6 +48,23 @@ export function isRestrictedMember(space: SpaceRecord | undefined, userId: strin
   return !!userId && !!space?.permissions?.some((p) => p.type === 'user_permission' && p.user_id === userId && (p.role as string) === 'restricted_member');
 }
 
+/** A workspace-root page is workspace-wide when it has no permissions or a non-none workspace grant. */
+export function isWorkspaceWide(permissions: Permission[] | undefined): boolean {
+  return !permissions?.length || permissions.some((p) => p?.type === 'space_permission' && p.role !== 'none');
+}
+
+/** Restricted members may write a teamspace only after someone has put them in it. */
+export function restrictedMemberCanWriteTeamspace(team: TeamRecord | undefined, space: SpaceRecord | undefined, userId: string | null | undefined): boolean {
+  return !isRestrictedMember(space, userId) || !!teamMembership(team, userId);
+}
+
+/** Whether a restricted member is changing a private workspace-root page into a workspace-wide page. */
+export function restrictedMemberOpensToWorkspace(
+  space: SpaceRecord | undefined, userId: string | null | undefined, before: Permission[] | undefined, after: Permission[] | undefined,
+): boolean {
+  return isRestrictedMember(space, userId) && !isWorkspaceWide(before) && isWorkspaceWide(after);
+}
+
 // ---------------------------------------------------------------- teamspaces
 // Access levels (Teamspace settings › Permissions):
 // open — every workspace member sees the teamspace and can join it; non-members get the

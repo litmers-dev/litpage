@@ -7,7 +7,7 @@
 // workspace's "Disable duplicating pages to other workspaces" (policy.ts) applies; 50,000 blocks per hour per user
 // ("You have reached the request limit. Try again later.").
 import { newId } from '@nc/shared/ids.ts';
-import { isSpaceMember, roleAtLeast } from '@nc/shared/permissions.ts';
+import { isSpaceMember, restrictedMemberCanWriteTeamspace, roleAtLeast } from '@nc/shared/permissions.ts';
 import type { BlockRecord, SpaceRecord, SpaceViewRecord, TeamRecord, UserRootRecord } from '@nc/shared/records.ts';
 import { getRecord } from '../../db.ts';
 import { ApiError, type Ctx } from '../handlers.ts';
@@ -60,8 +60,11 @@ export const handlers: Record<string, Handler> = {
     if (!src || !src.alive || blockRole(src.id, uid) === 'none') throw new ApiError('Not found', 404);
     if (src.type !== 'collection_view_page' && src.type !== 'collection_view') throw new ApiError('Not a database', 400);
     // the same parent must accept a new block from this user
+    const sourceSpace = getRecord<SpaceRecord>('space', src.space_id);
+    const parentTeam = src.parent_table === 'team' ? getRecord<TeamRecord>('team', src.parent_id) : undefined;
     const parentOk = src.parent_table === 'block' ? roleAtLeast(blockRole(src.parent_id, uid), 'read_and_write')
-      : src.parent_table === 'team' ? true : src.parent_table === 'space' ? isSpaceMember(getRecord<SpaceRecord>('space', src.space_id), uid) : false;
+      : src.parent_table === 'team' ? restrictedMemberCanWriteTeamspace(parentTeam, sourceSpace, uid)
+      : src.parent_table === 'space' ? isSpaceMember(sourceSpace, uid) : false;
     if (!parentOk) throw new ApiError('You can’t add pages here', 403);
     const extra = src.parent_table === 'space' ? { permissions: src.permissions } : {};
     const copy = copyTree(uid, src.space_id, withContent !== false, src, src.parent_id, src.parent_table, extra);
@@ -130,7 +133,7 @@ export const handlers: Record<string, Handler> = {
       const team = getRecord<TeamRecord>('team', String(parent.teamId ?? ''));
       if (!team || team.space_id !== target.id || team.alive === false || team.archived_by) throw new ApiError('Teamspace not found', 404);
       const member = (team.membership ?? []).some((m) => m.user_id === uid);
-      if (!member && (team.settings?.type ?? 'open') !== 'open') throw new ApiError('Join this team first', 403);
+      if (!restrictedMemberCanWriteTeamspace(team, target, uid) || (!member && (team.settings?.type ?? 'open') !== 'open')) throw new ApiError('Join this team first', 403);
       parentId = team.id;
       parentTable = 'team';
     } else if (parent?.kind === 'page') {
