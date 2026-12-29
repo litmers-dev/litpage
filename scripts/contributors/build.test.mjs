@@ -198,7 +198,7 @@ test('escapes markup and fits long, Korean and multiple-kind labels on the cards
   const korean = project.read(`${project.assets}/korean-dark.svg`);
   assert.ok(korean.includes(`<title id="title">${koreanName}:`));
   assert.match(korean, /y="107">[가-힣]{12,15}<\/tspan><tspan x="16" y="124">[가-힣]{12,15}…<\/tspan>/);
-  assert.match(project.read(`${project.assets}/many-light.svg`), />\+[12]<\/text>/);
+  assert.match(project.read(`${project.assets}/many-light.svg`), />\+3<\/text>/);
 });
 
 test('uses 11 large cards, then rounded profile avatars, names maintainers in a line, and reserves the invitation name', t => {
