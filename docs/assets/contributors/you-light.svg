@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 264 168" width="264" height="168" role="img" aria-labelledby="title">
+  <title id="title">Your card here: Bug reports, docs and ideas count too</title>
+  <rect x="0.5" y="0.5" width="263" height="167" rx="14" fill="#ffffff" stroke="#a1a1aa" stroke-dasharray="5 4"/>
+  <circle cx="132" cy="58" r="23" fill="none" stroke="#a1a1aa" stroke-dasharray="4 3"/>
+  <path d="M124 58h16m-8-8v16" fill="none" stroke="#4f46e5" stroke-width="2" stroke-linecap="round"/>
+  <g font-family="Inter, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" text-anchor="middle">
+    <text x="132" y="109" font-size="15" font-weight="700" fill="#18181b">Your card here</text>
+    <text x="132" y="129" font-size="12" fill="#52525b">Bug reports, docs and ideas count too</text>
+  </g>
+</svg>

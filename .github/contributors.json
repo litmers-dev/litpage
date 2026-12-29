@@ -1,0 +1,29 @@
+[
+  {
+    "login": "ucsurf",
+    "name": "Ugur Celik",
+    "kinds": [
+      "security"
+    ],
+    "did": "Found missing permission checks",
+    "link": "https://github.com/litmers-dev/litpage/pull/7"
+  },
+  {
+    "login": "eungjin-cigro",
+    "name": "eungjin-cigro",
+    "kinds": [
+      "code"
+    ],
+    "did": "Set up automatic deployment",
+    "link": "https://github.com/litmers-dev/litpage/pull/4"
+  },
+  {
+    "login": "yeongjun-cigro",
+    "name": "Yeongjun Yoo",
+    "kinds": [
+      "maintainer"
+    ],
+    "did": "Builds and maintains Litpage",
+    "link": "https://github.com/yeongjun-cigro"
+  }
+]
