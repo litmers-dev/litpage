@@ -10,7 +10,7 @@ permissions:
 
 jobs:
   typecheck:
-    runs-on: ubuntu-latest
+    runs-on: litmers-k3s
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
@@ -23,7 +23,7 @@ jobs:
       - run: pnpm typecheck
 
   test:
-    runs-on: ubuntu-latest
+    runs-on: litmers-k3s
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
