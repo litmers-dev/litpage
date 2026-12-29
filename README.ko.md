@@ -151,6 +151,8 @@ pnpm build && pnpm start
 | `NC_DATA_DIR` | `apps/server/data` | SQLite 데이터베이스와 올린 파일. 여기에 영구 볼륨을 연결합니다. |
 | `NC_PUBLIC_URL` | `http://127.0.0.1:5173` | 공개 주소. 메일 속 링크에 씁니다. |
 | `NC_BOOTSTRAP_EMAIL`, `NC_BOOTSTRAP_PASSWORD` | 없음 | 새로 설치한 프로덕션에서 첫 계정을 만듭니다. |
+| `NC_BOOTSTRAP_NAME` | `NC_BOOTSTRAP_EMAIL`의 `@` 앞부분 | 첫 계정의 표시 이름입니다. |
+| `NC_BOOTSTRAP_WORKSPACE` | `Workspace` | 첫 계정과 함께 만드는 워크스페이스의 이름입니다. |
 | `NC_DEMO_MODE` | 없음 | `1`로 설정하면 방문자마다 임시 워크스페이스를 주는 공개 데모를 켭니다. 계정 정보, 워크스페이스 관리, 공유, 연동, 외부 동작, 공개 노출을 막습니다. |
 | `NC_DEMO_SANDBOX_HOURS` | `4` | 데모 모드에서 방문자 워크스페이스가 삭제되기까지의 시간입니다. |
 | `NC_DEMO_MAX_SANDBOXES` | `300` | 데모 모드에서 동시에 있을 수 있는 방문자 워크스페이스 수입니다. 가득 차면 만료된 것부터 지우고, 그래도 가득 차면 새 방문자에게 잠시 후 다시 시도하라고 안내합니다. |
@@ -161,6 +163,11 @@ pnpm build && pnpm start
 | `NC_SMTP_URL`, `NC_MAIL_FROM` | 없음 | 보내는 메일(`smtp://` 또는 `smtps://` URL). 없으면 메일은 개발용 보관함에만 저장됩니다. |
 | `NC_TRUST_PROXY` | 없음 | 리버스 프록시 뒤에서 `1`로 두면 클라이언트 주소를 `X-Forwarded-*`에서 읽습니다. |
 | `NC_ALLOWED_ORIGINS` | 없음 | API 호출을 허용할 추가 출처(쉼표로 구분) |
+| `NC_API_RATE_PER_MIN` | `180` | 액세스 토큰마다 1분에 보낼 수 있는 REST API 요청 수입니다. |
+| `NC_MCP_RATE_PER_MIN` | `180` | 액세스 토큰마다 1분에 보낼 수 있는 MCP 요청 수입니다. |
+| `NC_AI_RATE_PER_MIN` | `30` | 사용자마다 1분에 보낼 수 있는, 모델을 호출하는 AI 요청 수입니다. |
+| `NC_AI_RATE_PER_DAY` | `1000` | 사용자마다 하루에 보낼 수 있는, 모델을 호출하는 AI 요청 수입니다. |
+| `NC_AGENT_RUNS_PER_HOUR` | `60` | 에이전트마다 1시간에 트리거로 실행할 수 있는 횟수입니다. 이 횟수에 이르면 에이전트가 일시 중지됩니다. |
 | AI 변수 | 없음 | [내 키로 쓰는 AI](#내-키로-쓰는-ai) 참고 |
 
 ### 데모 모드
@@ -261,6 +268,7 @@ Litpage를 함께 만들어 주셔서 감사합니다. 누가 어떤 일을 해 
 
 <!-- contributors:start -->
 <p align="center">
+<a href="https://github.com/litmers-dev/litpage/pull/18"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/contributors/techkayacodes-dark.svg"><img src="docs/assets/contributors/techkayacodes-light.svg" width="264" alt="Kemal Codes: Added a check for missing Korean text"></picture></a>
 <a href="https://github.com/litmers-dev/litpage/pull/16"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/contributors/ayushkli86-dark.svg"><img src="docs/assets/contributors/ayushkli86-light.svg" width="264" alt="Ayush Katuwal: Made end-to-end tests launch on any OS"></picture></a>
 <a href="https://github.com/litmers-dev/litpage/pull/7"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/contributors/ucsurf-dark.svg"><img src="docs/assets/contributors/ucsurf-light.svg" width="264" alt="Ugur Celik: Found missing permission checks"></picture></a>
 <a href="https://github.com/litmers-dev/litpage/pull/4"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/contributors/eungjin-cigro-dark.svg"><img src="docs/assets/contributors/eungjin-cigro-light.svg" width="264" alt="eungjin-cigro: Set up automatic deployment"></picture></a>

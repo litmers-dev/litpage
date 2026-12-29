@@ -1,5 +1,14 @@
 [
   {
+    "login": "techkayacodes",
+    "name": "Kemal Codes",
+    "kinds": [
+      "code"
+    ],
+    "did": "Added a check for missing Korean text",
+    "link": "https://github.com/litmers-dev/litpage/pull/18"
+  },
+  {
     "login": "ayushkli86",
     "name": "Ayush Katuwal",
     "kinds": [

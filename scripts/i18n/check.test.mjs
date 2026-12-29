@@ -5,7 +5,7 @@ import { join } from 'node:path';
 import test from 'node:test';
 import { checkTranslations, extractIdsFromSource, formatMissingReport } from './check.mjs';
 
-test('extractIdsFromSource collects t, tParts, tRich, and tIn lp.* calls and ignores comments', () => {
+test('extractIdsFromSource collects lp.* ids from calls, helpers and lookup tables and ignores comments', () => {
   const source = [
     "// t('lp.comment.only', 'Ignored')",
     "/* t('lp.block.comment', 'Ignored') */",
@@ -13,7 +13,8 @@ test('extractIdsFromSource collects t, tParts, tRich, and tIn lp.* calls and ign
     'const b = tParts("lp.shell.close", "Close");',
     "const c = tRich('lp.shell.rich', 'Rich');",
     "const d = tIn('ko-KR', 'lp.shell.preview', 'Preview');",
-    "const e = helper('lp.not.i18n', 'Ignored');",
+    "const e = msg('lp.shell.helper', 'Helper');",
+    "const LABELS = { on: ['lp.shell.on', 'On'] };",
     "const f = t('non_lp_local_id', 'Ignored');",
   ].join('\n');
 
@@ -23,6 +24,8 @@ test('extractIdsFromSource collects t, tParts, tRich, and tIn lp.* calls and ign
     { id: 'lp.shell.close', file: 'sample.tsx', line: 4 },
     { id: 'lp.shell.rich', file: 'sample.tsx', line: 5 },
     { id: 'lp.shell.preview', file: 'sample.tsx', line: 6 },
+    { id: 'lp.shell.helper', file: 'sample.tsx', line: 7 },
+    { id: 'lp.shell.on', file: 'sample.tsx', line: 8 },
   ]);
 });
 

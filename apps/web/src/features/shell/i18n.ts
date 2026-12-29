@@ -1,7 +1,7 @@
 // Lightweight i18n for the workspace shell (sidebar, search, settings, home, auth, import…).
 
 // Default messages are supplemented by the Korean bundle in i18n.ko-KR.json.
-// Verify every t('lp...') call has a Korean translation with: node scripts/i18n/check.mjs
+// Verify every 'lp...' id has a Korean translation with: node scripts/i18n/check.mjs
 
 //
 //   import { t } from '../shell/i18n.ts';
