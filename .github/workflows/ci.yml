@@ -32,6 +32,10 @@ jobs:
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
         with:
           node-version: '26'
+      - name: Check contributor cards
+        run: |
+          node scripts/contributors/build.mjs --check
+          node --test scripts/contributors/build.test.mjs
       - run: pnpm install --frozen-lockfile
       - run: pnpm test
         env:

@@ -20,6 +20,7 @@
   <a href="#내-키로-쓰는-ai"><b>AI</b></a> &nbsp;|&nbsp;
   <a href="#api와-연동"><b>API</b></a> &nbsp;|&nbsp;
   <a href="#구조"><b>구조</b></a> &nbsp;|&nbsp;
+  <a href="#기여한-분들"><b>기여한 분들</b></a> &nbsp;|&nbsp;
   <a href="README.md"><b>English</b></a>
 </p>
 
@@ -254,9 +255,21 @@ E2E 스크립트는 Google Chrome(`e2e/lib.mjs`의 macOS 기본 경로)으로 �
 
 Litpage는 유튜브 시리즈를 위한 실험에서 시작했습니다. AI 코딩 에이전트가 블록 워크스페이스 앱 전체를 어디까지 만들 수 있는지 보는 실험이었습니다. 리드 Claude Code 세션이 영역을 나누고 서브에이전트를 조율했고, 단위 테스트와 E2E 테스트가 안전장치 역할을 했습니다. 과정은 [docs/how-it-was-built.md](docs/how-it-was-built.md)에 있습니다. Litpage는 연구와 시연용 프로젝트이며 있는 그대로 제공됩니다.
 
-## 기여
+## 기여한 분들
 
-이슈와 풀 리퀘스트를 환영합니다. 풀 리퀘스트를 열기 전에 `pnpm typecheck`와 `pnpm test`를 돌려 주시고, 앱 동작을 바꿨다면 E2E 스크립트도 추가하거나 고쳐 주세요.
+Litpage를 함께 만들어 주셔서 감사합니다. 누가 어떤 일을 해 주셨는지 카드에 담았습니다.
+
+<!-- contributors:start -->
+<p align="center">
+<a href="https://github.com/litmers-dev/litpage/pull/7"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/contributors/ucsurf-dark.svg"><img src="docs/assets/contributors/ucsurf-light.svg" width="264" alt="Ugur Celik: Found missing permission checks"></picture></a>
+<a href="https://github.com/litmers-dev/litpage/pull/4"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/contributors/eungjin-cigro-dark.svg"><img src="docs/assets/contributors/eungjin-cigro-light.svg" width="264" alt="eungjin-cigro: Set up automatic deployment"></picture></a>
+<a href="CONTRIBUTING.md"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/contributors/you-dark.svg"><img src="docs/assets/contributors/you-light.svg" width="264" alt="여기에 당신의 카드가 들어갈 수 있습니다. 버그 제보, 문서, 아이디어도 환영합니다."></picture></a>
+</p>
+<p align="center"><sub>관리자: <a href="https://github.com/yeongjun-cigro">Yeongjun Yoo</a></sub></p>
+<!-- contributors:end -->
+
+버그를 제보하거나 문서를 고친 분, 번역이나 아이디어를 보탠 분도 여기에 소개합니다. 기능을 추가하거나 큰 변경을 하려면 먼저 이슈를 열어 주세요.
+처음 참여하신다면 [기여 안내](CONTRIBUTING.md)를 읽어 보세요.
 
 ## 라이선스
 

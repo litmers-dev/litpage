@@ -16,6 +16,22 @@ Ask contributors to open an issue before starting a feature and agree on scope b
 
 Make all changes to `main` through pull requests. Branch protection requires one approving review and passing `typecheck` and `test` checks. Once those requirements are met, squash merge by default.
 
+## Credit contributors
+
+When you merge an external contribution or ship a fix based on a report, add or update the contributor card in the same PR or the next one. Add contributors from public PRs and issues directly, respecting requests to skip the card or use a different name. For a private report, ask the reporter whether they want public credit and what name to use before adding them. Link their profile if there is no public PR or issue for the work.
+
+```sh
+node scripts/contributors/build.mjs add <login> --kind security --did "Describe the contribution" --link <GitHub-URL>
+```
+
+Use `--name` for a contributor’s preferred display name. Keep `--did` to one line of English with up to 48 characters. Review the JSON, both README blocks and generated assets together. To update a cached avatar, run `node scripts/contributors/build.mjs --refresh`.
+
+Add a `Co-authored-by: Name <email>` trailer to the squash commit or fix commit that incorporates the contribution. Use the contributor’s GitHub noreply address or an address they agree to publish. For private reports, confirm which credit they want before adding it to a commit or release note.
+
+After merging, thank the contributor and say what their work improved. For example:
+
+> Thanks for catching the empty state. Your report helped us make it clear when a filter hides every result. Your contributor card is in the README.
+
 ## Closing replies
 
 Close unsolicited large feature PRs and suggest publishing the work as a separate community project. When closing a proposal, adapt the reply to the discussion and post it before closing.
@@ -53,7 +69,7 @@ Litpage has no tags or releases yet. Follow SemVer and increment the major versi
    git push origin vX.Y.Z
    ```
 
-2. In GitHub Releases, select the tag, write notes covering the main changes and any breaking changes or migration steps, and publish the release manually.
+2. In GitHub Releases, select the tag and click **Generate release notes**. Keep the **New Contributors** section when GitHub generates it. Add credit for people the generated notes missed, including accepted reports and first contributions made outside a PR. Review the main changes and add any breaking changes or migration steps, then publish the release manually.
 
 ## Security and ownership
 
