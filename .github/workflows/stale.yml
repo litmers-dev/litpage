@@ -16,6 +16,7 @@ jobs:
         with:
           days-before-stale: 30
           days-before-close: 14
+          exempt-issue-labels: 'good first issue,help wanted'
           stale-issue-message: 'This issue has been inactive for 30 days. Please add an update if it still needs attention.'
           stale-pr-message: 'This pull request has been inactive for 30 days. Please add an update if it still needs review.'
           close-issue-message: 'Closing this issue after 14 more days without activity. Thanks for raising it.'

@@ -56,7 +56,7 @@ Thanks for flagging this. [Explain where this is already tracked or how it was r
 
 ## Stale issues and pull requests
 
-Issues and pull requests are marked stale after 30 days without activity and closed after 14 more days of inactivity. An update clears the stale label and restarts the timer. See the [daily stale workflow](.github/workflows/stale.yml).
+Issues and pull requests are marked stale after 30 days without activity and closed after 14 more days of inactivity. An update clears the stale label and restarts the timer. Issues labeled `good first issue` or `help wanted` stay open. See the [daily stale workflow](.github/workflows/stale.yml).
 
 ## Releases
 
