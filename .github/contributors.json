@@ -1,5 +1,14 @@
 [
   {
+    "login": "ayushkli86",
+    "name": "Ayush Katuwal",
+    "kinds": [
+      "code"
+    ],
+    "did": "Made end-to-end tests launch on any OS",
+    "link": "https://github.com/litmers-dev/litpage/pull/16"
+  },
+  {
     "login": "ucsurf",
     "name": "Ugur Celik",
     "kinds": [
