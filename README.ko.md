@@ -265,7 +265,7 @@ Litpage를 함께 만들어 주셔서 감사합니다. 누가 어떤 일을 해 
 <a href="https://github.com/litmers-dev/litpage/pull/4"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/contributors/eungjin-cigro-dark.svg"><img src="docs/assets/contributors/eungjin-cigro-light.svg" width="264" alt="eungjin-cigro: Set up automatic deployment"></picture></a>
 <a href="CONTRIBUTING.md"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/contributors/you-dark.svg"><img src="docs/assets/contributors/you-light.svg" width="264" alt="여기에 당신의 카드가 들어갈 수 있습니다. 버그 제보, 문서, 아이디어도 환영합니다."></picture></a>
 </p>
-<p align="center"><sub>관리자: <a href="https://github.com/yeongjun-cigro">Yeongjun Yoo</a></sub></p>
+<p align="center"><sub>관리자: <a href="https://github.com/yeongjunyoo">Yeongjun Yoo</a></sub></p>
 <!-- contributors:end -->
 
 버그를 제보하거나 문서를 고친 분, 번역이나 아이디어를 보탠 분도 여기에 소개합니다. 기능을 추가하거나 큰 변경을 하려면 먼저 이슈를 열어 주세요.
