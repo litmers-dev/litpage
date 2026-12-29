@@ -1,9 +1,14 @@
 // Shared helpers for E2E scripts: launch system Chrome headless at a 1384x853 desktop viewport.
 import { chromium } from 'playwright-core';
 export const BASE = process.env.NC_BASE ?? 'http://127.0.0.1:5173';
-export const CHROME = '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome';
+export function launchBrowser({ headless = true } = {}) {
+  const browserOptions = process.env.NC_CHROME
+    ? { executablePath: process.env.NC_CHROME }
+    : { channel: 'chrome' };
+  return chromium.launch({ ...browserOptions, headless });
+}
 export async function launch({ headless = true } = {}) {
-  const browser = await chromium.launch({ executablePath: CHROME, headless });
+  const browser = await launchBrowser({ headless });
   const context = await browser.newContext({ viewport: { width: 1384, height: 853 }, deviceScaleFactor: 2, locale: 'en-US' });
   const page = await context.newPage();
   page.on('pageerror', (e) => console.log('[pageerror]', e.message));

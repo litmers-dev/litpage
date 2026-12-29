@@ -1,8 +1,7 @@
 // Shell: login / signup screens, email-code + password flows, onboarding (work use case with invite step),
 // language picker, dark mode and 390px layout. Run: cd e2e && node shell-auth.mjs
 import { mkdirSync } from 'node:fs';
-import { chromium } from 'playwright-core';
-import { BASE, CHROME, launch, newPage, signup } from './lib.mjs';
+import { BASE, launch, launchBrowser, newPage, signup } from './lib.mjs';
 
 const OUT = process.env.NC_SHOTS ?? '/tmp/nc-e2e/e2e-shell/auth';
 mkdirSync(OUT, { recursive: true });
@@ -126,7 +125,7 @@ try {
 }
 
 // ---- language, dark mode and phone layout on fresh contexts
-const b2 = await chromium.launch({ executablePath: CHROME, headless: true });
+const b2 = await launchBrowser({ headless: true });
 try {
   const ctx = await b2.newContext({ viewport: { width: 1384, height: 853 }, deviceScaleFactor: 2, locale: 'en-US' });
   const p = await ctx.newPage();

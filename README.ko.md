@@ -249,7 +249,7 @@ pnpm test                                               # 단위 테스트: shar
 cd e2e && NC_BASE=http://127.0.0.1:5173 node smoke.mjs  # E2E, 영역별 스크립트
 ```
 
-E2E 스크립트는 Google Chrome(`e2e/lib.mjs`의 macOS 기본 경로)으로 개발 서버를 조작합니다. 이 README의 이미지는 `scripts/readme/`로 만듭니다(캡처한 뒤 이미지 빌드).
+E2E 스크립트는 Playwright의 `channel: 'chrome'`을 통해 각 플랫폼에 설치된 Google Chrome을 실행합니다. 브라우저 실행 파일 경로를 직접 지정하려면 `NC_CHROME` 환경 변수를 설정하세요. 이 README의 이미지는 `scripts/readme/`로 만듭니다(캡처한 뒤 이미지 빌드).
 
 ## 만든 과정
 

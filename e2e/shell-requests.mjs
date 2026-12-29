@@ -7,14 +7,13 @@
 //  3. Read-only page: B (Can view) sees "This page is view-only · Ask for edit access" → requested → A approves.
 // Run: NC_BASE=http://127.0.0.1:5441 node e2e/shell-requests.mjs
 import { mkdirSync } from 'node:fs';
-import { chromium } from 'playwright-core';
-import { BASE, CHROME } from './lib.mjs';
+import { BASE, launchBrowser } from './lib.mjs';
 import { apiLogin, call, compact, createPrivatePage, reporter, uniq, waitFor } from './ws-lib.mjs';
 
 const OUT = process.env.NC_SHOTS ?? '/tmp/nc-e2e/e2e-shell/requests';
 mkdirSync(OUT, { recursive: true });
 const r = reporter();
-const browser = await chromium.launch({ executablePath: CHROME, headless: true });
+const browser = await launchBrowser({ headless: true });
 const mk = async () => {
   const ctx = await browser.newContext({ viewport: { width: 1384, height: 853 }, deviceScaleFactor: 2, locale: 'en-US' });
   const page = await ctx.newPage();

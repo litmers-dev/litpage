@@ -3,15 +3,14 @@
 // in…" destination) and database restore rules in Version history.
 // Run: NC_BASE=http://127.0.0.1:5531 node e2e/fix-page-features.mjs
 import { mkdirSync } from 'node:fs';
-import { chromium } from 'playwright-core';
-import { BASE, CHROME } from './lib.mjs';
+import { BASE, launchBrowser } from './lib.mjs';
 import { apiLogin, call, createPrivatePage, reporter, uniq, waitFor } from './ws-lib.mjs';
 import { addBlock, domainOf, makeDatabase, makePage, tx } from './fix-lib.mjs';
 
 const OUT = process.env.NC_SHOTS ?? '/tmp/nc-e2e/wave3/fix/shots';
 mkdirSync(OUT, { recursive: true });
 const r = reporter();
-const browser = await chromium.launch({ executablePath: CHROME, headless: true });
+const browser = await launchBrowser({ headless: true });
 const contexts = [];
 const mk = async () => {
   const ctx = await browser.newContext({ viewport: { width: 1384, height: 853 }, deviceScaleFactor: 2, locale: 'en-US' });

@@ -273,7 +273,7 @@ pnpm test                                               # unit tests: shared, se
 cd e2e && NC_BASE=http://127.0.0.1:5173 node smoke.mjs  # end-to-end, one script per area
 ```
 
-The end-to-end scripts drive Google Chrome (default macOS path in `e2e/lib.mjs`) against a dev server. The images in
+The end-to-end scripts use the installed Google Chrome through Playwright's `channel: 'chrome'` on each platform. Set `NC_CHROME` to an explicit browser executable path when Chrome is not found automatically. The images in
 this README come from `scripts/readme/` (capture, then build the assets).
 
 ## How it was built
