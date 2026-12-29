@@ -3,8 +3,7 @@
 // read-only public page (/public/<slug>) with Duplicate (→ login), signed-in visitor duplicates it into
 // their workspace, Unpublish → public URL stops working.
 import { launch, BASE } from './lib.mjs';
-import { chromium } from 'playwright-core';
-import { CHROME } from './lib.mjs';
+import { launchBrowser } from './lib.mjs';
 import { createPage, invite, reporter, shot, signupAny } from './page-lib.mjs';
 
 const { check, finish } = reporter();
@@ -49,7 +48,7 @@ try {
   check('share button shows published state', (await page.getAttribute('.lit-topbar-share-menu', 'data-share-state')) === 'published');
 
   // --- anonymous visitor
-  const browser2 = await chromium.launch({ executablePath: CHROME, headless: true });
+  const browser2 = await launchBrowser({ headless: true });
   const ctx2 = await browser2.newContext({ viewport: { width: 1384, height: 853 }, deviceScaleFactor: 2, locale: 'en-US' });
   anon = { browser: browser2, page: await ctx2.newPage() };
   const full = siteUrl.startsWith('http') ? siteUrl : BASE + siteUrl;

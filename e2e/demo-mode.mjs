@@ -8,8 +8,7 @@
 // sandbox only, and "Start over" (a fresh workspace; tabs of the old one return to the login page).
 // With a shared account configured (DEMO_EMAIL / DEMO_PASSWORD) it also checks that it still signs in.
 // Ids come from RPCs or the URL (production builds have no dev store hook).
-import { chromium } from 'playwright-core';
-import { BASE, CHROME } from './lib.mjs';
+import { BASE, launchBrowser } from './lib.mjs';
 
 const SHARED_EMAIL = process.env.DEMO_EMAIL ?? '';
 const SHARED_PASSWORD = process.env.DEMO_PASSWORD ?? '';
@@ -21,7 +20,7 @@ const check = (name, ok, detail = '') => {
   console.log(`${ok ? 'PASS' : 'FAIL'} ${name}${ok || !detail ? '' : ` | ${String(detail).slice(0, 200)}`}`);
 };
 
-const browser = await chromium.launch({ executablePath: CHROME, headless: true });
+const browser = await launchBrowser({ headless: true });
 const newContext = () => browser.newContext({ viewport: { width: 1384, height: 853 }, locale: 'en-US' });
 
 const rpc = (page, name, body = {}) => page.evaluate(async ([n, b]) => {

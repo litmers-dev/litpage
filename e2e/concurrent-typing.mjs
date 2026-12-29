@@ -1,9 +1,8 @@
 // Two sessions of the same account type into the same block at the same time (different positions).
 // With spliceText both edits must survive in both windows and after reload (no last-writer-wins clobbering).
-import { chromium } from 'playwright-core';
-import { BASE, CHROME, signup, newPage } from './lib.mjs';
+import { BASE, launchBrowser, signup, newPage } from './lib.mjs';
 
-const browser = await chromium.launch({ executablePath: CHROME, headless: true });
+const browser = await launchBrowser({ headless: true });
 const mk = async () => {
   const ctx = await browser.newContext({ viewport: { width: 1384, height: 853 }, locale: 'en-US' });
   const page = await ctx.newPage();

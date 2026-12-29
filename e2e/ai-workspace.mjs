@@ -6,7 +6,6 @@
 //   Build with AI, AI block (Action items, Specific pages), "/skill" in the editor and writer @page references.
 //   node e2e/ai-workspace.mjs
 import { mkdirSync } from 'node:fs';
-import { chromium } from 'playwright-core';
 import { startHarness } from './ai-harness.mjs';
 
 const SCRATCH = '/tmp/nc-e2e';
@@ -14,7 +13,7 @@ const OUT = process.env.NC_SHOTS ?? `${SCRATCH}/e2e-ai`;
 mkdirSync(OUT, { recursive: true });
 const h = await startHarness({ key: true, apiPort: 3113, webPort: 5413, mockPort: 3112, dataDir: `${SCRATCH}/wave3/ai/data` });
 process.env.NC_BASE = h.base;
-const { CHROME } = await import('./lib.mjs');
+const { launchBrowser } = await import('./lib.mjs');
 
 let failures = 0;
 const check = (cond, msg) => {
@@ -89,7 +88,7 @@ async function mcpRpc(token, method, params = {}, id = 1) {
   return { status: r.status, body: await r.json().catch(() => null) };
 }
 
-const browser = await chromium.launch({ executablePath: CHROME, headless: true });
+const browser = await launchBrowser({ headless: true });
 const mk = async () => {
   const ctx = await browser.newContext({ viewport: { width: 1384, height: 853 }, deviceScaleFactor: 2, locale: 'en-US' });
   await ctx.grantPermissions(['clipboard-read', 'clipboard-write']).catch(() => {});

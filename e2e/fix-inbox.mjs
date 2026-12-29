@@ -3,14 +3,13 @@
 // Two users (A owner, B member), one Chrome, two contexts.
 // Run: NC_BASE=http://127.0.0.1:5531 node e2e/fix-inbox.mjs
 import { mkdirSync } from 'node:fs';
-import { chromium } from 'playwright-core';
-import { CHROME } from './lib.mjs';
+import { launchBrowser } from './lib.mjs';
 import { apiLogin, call, createPrivatePage, reporter, uniq, waitFor } from './ws-lib.mjs';
 
 const OUT = process.env.NC_SHOTS ?? '/tmp/nc-e2e/wave3/fix/shots';
 mkdirSync(OUT, { recursive: true });
 const r = reporter();
-const browser = await chromium.launch({ executablePath: CHROME, headless: true });
+const browser = await launchBrowser({ headless: true });
 const mk = async () => {
   const ctx = await browser.newContext({ viewport: { width: 1384, height: 853 }, deviceScaleFactor: 2, locale: 'en-US' });
   const p = await ctx.newPage();
