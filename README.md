@@ -293,7 +293,7 @@ Thanks for helping make Litpage better. These cards show who helped and what the
 <a href="https://github.com/litmers-dev/litpage/pull/4"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/contributors/eungjin-cigro-dark.svg"><img src="docs/assets/contributors/eungjin-cigro-light.svg" width="264" alt="eungjin-cigro: Set up automatic deployment"></picture></a>
 <a href="CONTRIBUTING.md"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/contributors/you-dark.svg"><img src="docs/assets/contributors/you-light.svg" width="264" alt="Your card here: Bug reports, docs and ideas count too"></picture></a>
 </p>
-<p align="center"><sub>Maintained by <a href="https://github.com/yeongjun-cigro">Yeongjun Yoo</a></sub></p>
+<p align="center"><sub>Maintained by <a href="https://github.com/yeongjunyoo">Yeongjun Yoo</a></sub></p>
 <!-- contributors:end -->
 
 Bug reports, docs, translations and ideas belong here too. Please open an issue before starting a feature or a large change.

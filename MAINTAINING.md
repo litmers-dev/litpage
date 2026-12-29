@@ -75,4 +75,4 @@ Litpage has no tags or releases yet. Follow SemVer and increment the major versi
 
 Prioritize reports filed through GitHub private vulnerability reporting. Follow [SECURITY.md](SECURITY.md) when handling them.
 
-The current maintainer is [@yeongjun-cigro](https://github.com/yeongjun-cigro), listed in [CODEOWNERS](.github/CODEOWNERS). Update that file when adding a maintainer.
+The current maintainer is Yeongjun Yoo ([@yeongjunyoo](https://github.com/yeongjunyoo), and [@yeongjun-cigro](https://github.com/yeongjun-cigro) for work at Litmers). Both accounts are listed in [CODEOWNERS](.github/CODEOWNERS). Update that file when adding a maintainer.
