@@ -41,7 +41,7 @@ pnpm install --frozen-lockfile
 pnpm typecheck
 ```
 
-The workspace test command includes the E2E smoke test, which expects Google Chrome at its default macOS path.
+The workspace test command includes the E2E smoke test, which uses your installed Google Chrome. Set `NC_CHROME` to use a browser at another path.
 Start `pnpm dev` in another terminal before running `pnpm test`. To run the smoke test on its own, use `pnpm e2e`.
 The CI test job runs the workspace tests with the E2E package excluded.
 

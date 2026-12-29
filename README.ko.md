@@ -261,6 +261,7 @@ Litpage를 함께 만들어 주셔서 감사합니다. 누가 어떤 일을 해 
 
 <!-- contributors:start -->
 <p align="center">
+<a href="https://github.com/litmers-dev/litpage/pull/16"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/contributors/ayushkli86-dark.svg"><img src="docs/assets/contributors/ayushkli86-light.svg" width="264" alt="Ayush Katuwal: Made end-to-end tests launch on any OS"></picture></a>
 <a href="https://github.com/litmers-dev/litpage/pull/7"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/contributors/ucsurf-dark.svg"><img src="docs/assets/contributors/ucsurf-light.svg" width="264" alt="Ugur Celik: Found missing permission checks"></picture></a>
 <a href="https://github.com/litmers-dev/litpage/pull/4"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/contributors/eungjin-cigro-dark.svg"><img src="docs/assets/contributors/eungjin-cigro-light.svg" width="264" alt="eungjin-cigro: Set up automatic deployment"></picture></a>
 <a href="CONTRIBUTING.md"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/contributors/you-dark.svg"><img src="docs/assets/contributors/you-light.svg" width="264" alt="여기에 당신의 카드가 들어갈 수 있습니다. 버그 제보, 문서, 아이디어도 환영합니다."></picture></a>
