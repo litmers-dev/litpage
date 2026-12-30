@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { mkdtemp, rm, writeFile } from 'node:fs/promises';
+import { mkdtemp, rm, symlink, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import test from 'node:test';
@@ -59,6 +59,19 @@ test('checkTranslations reports missing Korean ids with file and line locations'
     const report = formatMissingReport(result.missing);
     assert.match(report, /lp\.demo\.missing_label \(Sample\.tsx:2\)/);
     assert.match(report, /lp\.demo\.empty_value \(Sample\.tsx:3\)/);
+  } finally {
+    await rm(dir, { recursive: true, force: true });
+  }
+});
+
+test('checkTranslations does not follow symlinks', { skip: process.platform === 'win32' }, async () => {
+  const dir = await mkdtemp(join(tmpdir(), 'litpage-i18n-check-'));
+  try {
+    await writeFile(join(dir, 'outside.txt'), "t('lp.demo.outside', 'Outside')");
+    await symlink(join(dir, 'outside.txt'), join(dir, 'Linked.ts'));
+    await writeFile(join(dir, 'catalog.json'), '{}');
+    const result = await checkTranslations({ sourceDir: dir, catalogPath: join(dir, 'catalog.json'), baseDir: dir });
+    assert.deepEqual(result, { checkedCount: 0, missing: [] });
   } finally {
     await rm(dir, { recursive: true, force: true });
   }
