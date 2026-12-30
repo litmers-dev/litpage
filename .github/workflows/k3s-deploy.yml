@@ -43,7 +43,8 @@ jobs:
             -t "$REG/nexus-lab/$APP:$SHA12" -t "$REG/nexus-lab/$APP:$TAG" --load "$CONTEXT"
           [ -n "$RW_TOKEN" ] || { echo "시크릿 없음(외부 포크 PR): 빌드만 확인"; exit 0; }
           curl -fsSL -o "$RUNNER_TEMP/regctl" https://github.com/regclient/regclient/releases/download/v0.12.0/regctl-linux-amd64
-          echo "5d29de7d03b04b50e03d7504bf57430d0d0cb434ffa126989b09960f1b0180e4  $RUNNER_TEMP/regctl" | sha256sum -c - && chmod +x "$RUNNER_TEMP/regctl"
+          echo "5d29de7d03b04b50e03d7504bf57430d0d0cb434ffa126989b09960f1b0180e4  $RUNNER_TEMP/regctl" | sha256sum -c -
+          chmod +x "$RUNNER_TEMP/regctl"
           RC="$RUNNER_TEMP/regctl"
           printf %s "$RW_TOKEN" | "$RC" registry login "$REG" -u "$RW_USER" --pass-stdin
           "$RC" registry set "$REG" --blob-chunk 20971520 --blob-max 20971520
