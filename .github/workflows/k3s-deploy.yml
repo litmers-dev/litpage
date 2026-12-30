@@ -36,7 +36,9 @@ jobs:
         run: |
           set -o pipefail
           SHA12=${GITHUB_SHA::12}
-          if [ "$GITHUB_EVENT_NAME" = pull_request ]; then TAG="pr-${{ github.event.number }}"; else TAG=main; fi
+          if [ "$GITHUB_EVENT_NAME" = pull_request ]; then TAG="pr-${{ github.event.number }}"
+          elif [ "$GITHUB_REF" = refs/heads/main ]; then TAG=main
+          else echo "::error::main 브랜치에서만 배포합니다(수동 실행 포함)"; exit 1; fi
           if [ -f "$CONTEXT/.railwayignore" ] && [ ! -f "$CONTEXT/.dockerignore" ]; then cp "$CONTEXT/.railwayignore" "$CONTEXT/.dockerignore"; fi
           docker buildx build --provenance=false --sbom=false --label "org.opencontainers.image.revision=$GITHUB_SHA" \
             --label "org.opencontainers.image.source=$GITHUB_SERVER_URL/$GITHUB_REPOSITORY" \

@@ -12,15 +12,17 @@ Assign one review status label at a time. Follow the [contributor review statuse
 
 Ask contributors to open an issue before starting a feature and agree on scope before building a large one. Review pull requests for scope, correctness, and relevant tests. Update the label as responsibility shifts.
 
-## Check outside code before running it
+## Review every pull request independently
 
-Merging to `main` deploys, so treat every outside pull request as untrusted until you have read it. Do this before approving its CI run or running it on your machine.
+Every pull request, including a maintainer's own, needs a correctness and security review from someone, or a separate review agent, that didn't write it. Merging a change to anything other than docs deploys it, so this review is the last check.
+
+Treat code from outside as untrusted until you have read it. Do the checks below before approving its CI run or running it on your machine.
 
 - Read the full diff, including long lines, generated files and lockfiles. Reject binaries and minified code you can't review.
 - Look for hidden characters, encoded strings, new network calls, command execution, and reads of environment variables or files that the change doesn't need.
-- Changes to `.github/`, dependencies, install scripts, the `Dockerfile`, build configuration, `scripts/`, authentication or permissions need a second, independent review.
+- Take extra care with `.github/`, dependencies, install scripts, the `Dockerfile`, build configuration, `scripts/`, authentication and permissions.
 - Ask for unrelated changes to be split out. Don't merge what the description doesn't explain.
-- Merge only the commit you reviewed (`gh pr merge --match-head-commit <sha>`). If the author pushes again, review the new commits first.
+- Merge only the commit you reviewed (`gh pr merge --match-head-commit <sha>`). If new commits arrive, review those first.
 
 ## Merge
 

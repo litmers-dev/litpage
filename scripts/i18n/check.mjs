@@ -91,7 +91,8 @@ async function listSourceFiles(dir, out = []) {
     const full = join(dir, entry.name);
     if (entry.isDirectory()) {
       await listSourceFiles(full, out);
-    } else if (SOURCE_EXTENSIONS.test(entry.name)) {
+    } else if (entry.isFile() && SOURCE_EXTENSIONS.test(entry.name)) {
+      // isFile() is false for symlinks, so a link can't make CI read outside the source tree.
       out.push(full);
     }
   }
