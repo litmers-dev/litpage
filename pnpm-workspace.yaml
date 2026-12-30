@@ -2,3 +2,8 @@ packages:
   - packages/*
   - apps/*
   - e2e
+# Patched versions of indirect dependencies. Remove a line once the package that needs it asks for a fixed version.
+overrides:
+  dompurify@<3.5.0: 3.5.0
+  es-toolkit@<1.53.1: 1.53.1
+  parse5@>=7.0.0 <8.1.1: 8.1.1
