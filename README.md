@@ -296,6 +296,7 @@ Thanks for helping make Litpage better. These cards show who helped and what the
 
 <!-- contributors:start -->
 <p align="center">
+<a href="https://github.com/litmers-dev/litpage/pull/18"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/contributors/techkayacodes-dark.svg"><img src="docs/assets/contributors/techkayacodes-light.svg" width="264" alt="Kemal Codes: Added a check for missing Korean text"></picture></a>
 <a href="https://github.com/litmers-dev/litpage/pull/16"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/contributors/ayushkli86-dark.svg"><img src="docs/assets/contributors/ayushkli86-light.svg" width="264" alt="Ayush Katuwal: Made end-to-end tests launch on any OS"></picture></a>
 <a href="https://github.com/litmers-dev/litpage/pull/7"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/contributors/ucsurf-dark.svg"><img src="docs/assets/contributors/ucsurf-light.svg" width="264" alt="Ugur Celik: Found missing permission checks"></picture></a>
 <a href="https://github.com/litmers-dev/litpage/pull/4"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/contributors/eungjin-cigro-dark.svg"><img src="docs/assets/contributors/eungjin-cigro-light.svg" width="264" alt="eungjin-cigro: Set up automatic deployment"></picture></a>

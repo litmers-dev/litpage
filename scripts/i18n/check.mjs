@@ -7,8 +7,8 @@ export const DEFAULT_SOURCE_DIR = join(root, 'apps/web/src');
 export const DEFAULT_CATALOG_PATH = join(root, 'apps/web/src/features/shell/i18n.ko-KR.json');
 
 const SOURCE_EXTENSIONS = /\.(?:ts|tsx|js|jsx|mts|mjs)$/;
-const T_CALL_RE = /(?<![\w.$])(?:t|tParts|tRich)\s*\(\s*(['"])(lp\.[^'"\\\n]+)\1/g;
-const T_IN_CALL_RE = /(?<![\w.$])tIn\s*\(\s*[^,]+,\s*(['"])(lp\.[^'"\\\n]+)\1/g;
+// Ids also reach t() through lookup tables and helpers, so collect every quoted `lp.*` id, not only direct calls.
+const ID_RE = /(['"])(lp\.[\w.-]*\w)\1/g;
 
 /**
  * Replaces JS/TS line and block comments with spaces while preserving line
@@ -78,16 +78,8 @@ function lineNumberAt(text, offset) {
 export function extractIdsFromSource(source, fileLabel = '<memory>') {
   const cleaned = stripComments(source);
   const found = [];
-  for (const re of [T_CALL_RE, T_IN_CALL_RE]) {
-    re.lastIndex = 0;
-    let match;
-    while ((match = re.exec(cleaned))) {
-      found.push({
-        id: match[2],
-        file: fileLabel,
-        line: lineNumberAt(cleaned, match.index),
-      });
-    }
+  for (const match of cleaned.matchAll(ID_RE)) {
+    found.push({ id: match[2], file: fileLabel, line: lineNumberAt(cleaned, match.index) });
   }
   return found;
 }
